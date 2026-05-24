@@ -1,28 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Infrastructure Health Monitor</title>
-    
+
     <!-- Include Chart.js via a public CDN for fast, canvas-based rendering -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
+
     <style>
         /* 
            Modern Slate/Zinc UI Aesthetic (Dark Mode)
            Using CSS variables to enforce design consistency and allow easy theming.
         */
         :root {
-            --bg-base: #0f172a;      /* Slate 900 */
-            --bg-card: #1e293b;      /* Slate 800 */
-            --text-main: #f8fafc;    /* Slate 50 */
-            --text-muted: #94a3b8;   /* Slate 400 */
-            --border: #334155;       /* Slate 700 */
-            --accent-cpu: #38bdf8;   /* Sky 400 */
-            --accent-ram: #a78bfa;   /* Violet 400 */
-            --accent-net: #10b981;   /* Emerald 400 */
-            --accent-disk: #fbbf24;  /* Amber 400 */
+            --bg-base: #0f172a;
+            /* Slate 900 */
+            --bg-card: #1e293b;
+            /* Slate 800 */
+            --text-main: #f8fafc;
+            /* Slate 50 */
+            --text-muted: #94a3b8;
+            /* Slate 400 */
+            --border: #334155;
+            /* Slate 700 */
+            --accent-cpu: #38bdf8;
+            /* Sky 400 */
+            --accent-ram: #a78bfa;
+            /* Violet 400 */
+            --accent-net: #10b981;
+            /* Emerald 400 */
+            --accent-disk: #fbbf24;
+            /* Amber 400 */
         }
 
         body {
@@ -130,7 +140,8 @@
         .status-dot {
             height: 10px;
             width: 10px;
-            background-color: #ef4444; /* Red for disconnected */
+            background-color: #ef4444;
+            /* Red for disconnected */
             border-radius: 50%;
         }
 
@@ -140,13 +151,15 @@
         }
     </style>
 </head>
+
 <body>
 
     <header>
         <h1>Infrastructure Health Monitor</h1>
         <div class="status-indicator">
             <span class="status-dot" id="connectionStatus"></span>
-            <span id="connectionText" style="color: var(--text-muted); font-size: 0.875rem; font-weight: 500;">Disconnected</span>
+            <span id="connectionText"
+                style="color: var(--text-muted); font-size: 0.875rem; font-weight: 500;">Disconnected</span>
         </div>
     </header>
 
@@ -156,7 +169,7 @@
             <div class="card-header">Total CPU Usage</div>
             <div class="card-value" id="cpuValue">0.0%</div>
         </div>
-        
+
         <!-- RAM Status Card -->
         <div class="card" style="border-top: 4px solid var(--accent-ram);">
             <div class="card-header">Memory (RAM)</div>
@@ -216,7 +229,7 @@
         // Chart.js Configuration
         // ==========================================
         const ctx = document.getElementById('metricsChart').getContext('2d');
-        
+
         // CRITICAL FRONTEND OPTIMIZATION
         // We cap the arrays at 30 data points. Without this sliding window, 
         // the arrays would grow infinitely (memory leak) and slow down the browser rendering.
@@ -282,11 +295,11 @@
         // ==========================================
         // WebSocket Connection & State Management
         // ==========================================
-        
+
         // Native vanilla JS WebSocket implementation.
         // No heavy client frameworks required.
-        const socket = new WebSocket('ws://localhost:8765');
-        
+        const socket = new WebSocket('wss://system-monitor-swan.onrender.com');
+
         const statusDot = document.getElementById('connectionStatus');
         const statusText = document.getElementById('connectionText');
 
@@ -318,10 +331,10 @@
                 // 1. Update text cards
                 document.getElementById('cpuValue').textContent = `${metrics.cpu_usage.toFixed(1)}%`;
                 document.getElementById('ramValue').textContent = `${metrics.ram_usage.toFixed(1)}%`;
-                
+
                 document.getElementById('netSentValue').textContent = formatBytes(metrics.network_sent);
                 document.getElementById('netRecvValue').textContent = formatBytes(metrics.network_recv);
-                
+
                 document.getElementById('diskReadValue').textContent = formatBytes(metrics.disk_io.read_bytes);
                 document.getElementById('diskWriteValue').textContent = formatBytes(metrics.disk_io.write_bytes);
 
@@ -352,4 +365,5 @@
         };
     </script>
 </body>
+
 </html>
